@@ -1,0 +1,56 @@
+name: Fuerza relativa diaria
+
+on:
+  schedule:
+    # Lunes a viernes a las 21:30 UTC: después del cierre de EE. UU. todo el año
+    # (22:30 en España en invierno, 23:30 en verano).
+    - cron: '30 21 * * 1-5'
+  workflow_dispatch: # permite lanzarlo a mano desde la pestaña Actions
+    inputs:
+      avisar:
+        description: Publicar también en Discord
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.web.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Calcular la fuerza relativa
+        run: node actualizar.mjs
+
+      - name: Preparar la web
+        run: mkdir _site && cp index.html datos.json _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publicar la web
+        id: web
+        uses: actions/deploy-pages@v4
+
+      - name: Avisar en Discord
+        if: github.event_name == 'schedule' || inputs.avisar
+        run: node publicar.mjs
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          PAGINA_URL: ${{ steps.web.outputs.page_url }}

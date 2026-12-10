@@ -1,0 +1,6 @@
+node_modules/
+.env
+imagenes/
+datos.json
+index.html
+diario.log

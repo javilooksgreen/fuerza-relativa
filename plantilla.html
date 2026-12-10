@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuerza relativa · JaviLooksGreen</title>
+<style>
+  :root {
+    --fondo: #ffffff; --panel: #ffffff; --linea: #cfd3d7; --texto: #111111; --tenue: #5b6470;
+    --verde: #2e9e4f; --rojo: #d9534f; --cobre: #b8541a; --marino: #16285f; --gris: #e9ecef;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto);
+    font: 13px/1.3 "Segoe UI", Roboto, Arial, Helvetica, sans-serif; }
+  header { background: var(--marino); color: #fff; text-align: center; padding: 9px 16px 8px; }
+  h1 { margin: 0; font-size: 15px; }
+  h1 span { color: #6fe39a; }
+  .fecha { color: #cdd6ee; font-size: 12px; margin-top: 2px; }
+  nav { display: flex; gap: 4px; padding: 10px 16px 0; border-bottom: 2px solid var(--marino); overflow-x: auto;
+    max-width: 1400px; margin: 0 auto; }
+  nav button { background: var(--gris); border: 0; color: #444; font: 700 12px Arial, sans-serif;
+    padding: 7px 16px; cursor: pointer; white-space: nowrap; border-radius: 5px 5px 0 0; }
+  nav button.activa { background: var(--marino); color: #fff; }
+  main { padding: 12px 16px 30px; max-width: 1400px; margin: 0 auto; }
+  section { display: none; } section.activa { display: block; }
+  .nota { color: var(--tenue); font-size: 11px; margin: 0 0 8px; }
+  .dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .dos { grid-template-columns: 1fr; } }
+  .caja { background: var(--panel); border: 1px solid var(--linea); overflow-x: auto; }
+  .titulo { background: var(--marino); color: #fff; font-weight: 700; text-align: center; padding: 5px;
+    text-transform: uppercase; font-size: 12px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th { position: sticky; top: 0; background: var(--gris); color: #222; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; padding: 3px 6px; text-align: center; white-space: nowrap;
+    border-bottom: 1px solid var(--linea); }
+  #tablaRanking th { background: #111; color: #fff; }
+  th.izq, td.izq { text-align: left; }
+  th.orden { cursor: pointer; } th.orden:hover { text-decoration: underline; }
+  td { padding: 2px 6px; border-bottom: 1px solid var(--linea); border-right: 1px solid #e6e8ea;
+    text-align: center; white-space: nowrap; }
+  td.tk { font-weight: 700; text-align: left; }
+  td.nom { text-align: left; color: var(--cobre); font-weight: 600; }
+  td.num { color: var(--tenue); text-align: left; width: 1%; font-size: 11px; }
+  tr.grupo td { background: #f6f7f8; color: var(--marino); font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .06em; text-align: left; padding-top: 7px; }
+  td.rs { font-weight: 600; min-width: 64px; }
+  td.chispa { padding: 2px 6px; width: 1%; }
+  svg.chispa { display: block; }
+  .vacio { color: var(--tenue); }
+  #mapa svg { width: 100%; height: auto; display: block; }
+  #mapa text { fill: var(--tenue); font-size: 11px; }
+  #mapa text.etq { fill: var(--texto); font-weight: 700; font-size: 10px; }
+  #globo { position: fixed; pointer-events: none; background: #111; color: #fff; border-radius: 5px;
+    padding: 6px 9px; font-size: 12px; display: none; z-index: 5; }
+  #globo b { color: #6fe39a; }
+  footer { color: var(--tenue); font-size: 11px; padding: 0 20px 30px; max-width: 1400px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fuerza relativa <span>· JaviLooksGreen</span></h1>
+  <div class="fecha" id="fecha"></div>
+</header>
+<nav id="pestanas">
+  <button data-p="sectores" class="activa">RS por sectores</button>
+  <button data-p="resumen">Resumen</button>
+  <button data-p="mapa">Mapa RS × día</button>
+  <button data-p="paises">RS países</button>
+</nav>
+<main>
+  <section id="sectores" class="activa">
+    <p class="nota" id="notaRS"></p>
+    <div class="dos">
+      <div class="caja" id="tablaGrupos"></div>
+      <div class="caja" id="tablaRanking"></div>
+    </div>
+  </section>
+  <section id="resumen"><div class="caja" id="tablaResumen"></div></section>
+  <section id="mapa">
+    <p class="nota">Arriba: lo más fuerte frente al mercado. A la derecha: lo que más sube hoy. Toca un punto para ver el detalle.</p>
+    <div class="caja" id="lienzo"></div>
+  </section>
+  <section id="paises"><div class="caja" id="tablaPaises"></div></section>
+</main>
+<footer>Datos de cierre diario. Contenido educativo; no es asesoramiento de inversión.</footer>
+<div id="globo"></div>
+
+<script>
+const D = /*DATOS*/null;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const todos = D.sectores.flatMap((g) => g.etfs);
+
+$('#fecha').textContent = 'Cierre del ' + D.fechaTexto;
+$('#notaRS').textContent = `RS %: posición de cada ETF frente a ${D.referencia} en las últimas ${D.ventana} sesiones. `
+  + '100 % = en máximos de fuerza relativa; 0 % = en mínimos. Las barras son la línea de fuerza relativa de las últimas 26 sesiones.';
+
+// ---- colores
+// rojo suave (0 %) → amarillo pálido (50 %) → verde suave (100 %)
+const colorRS = (v) => {
+  if (v == null) return 'transparent';
+  const a = v < 50 ? [226, 141, 141] : [243, 243, 206], b = v < 50 ? [243, 243, 206] : [141, 226, 141];
+  const t = (v < 50 ? v : v - 50) / 50;
+  return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`;
+};
+const fondoCambio = (v, tope) => {
+  if (v == null || v === 0) return '';
+  const a = Math.min(Math.abs(v) / tope, 1) * 0.6 + 0.08;
+  return `background:rgba(${v > 0 ? '70,190,90' : '225,90,90'},${a.toFixed(2)})`;
+};
+const signo = (v, suf, dec = 2) => v == null ? '<span class="vacio">–</span>'
+  : (v > 0 ? '+' : '') + v.toFixed(dec) + suf;
+const celdaRS = (v) => `<td class="rs" style="background:${colorRS(v)}">${v == null ? '–' : v + '%'}</td>`;
+const celdaPct = (v, tope) => `<td style="${fondoCambio(v, tope)}">${signo(v, '%')}</td>`;
+const celdaPps = (v) => `<td style="${fondoCambio(v, 60)}">${signo(v, ' pps', 0)}</td>`;
+
+// barras = línea de fuerza relativa (ETF / referencia); verde si el RS es bueno, rojo si no
+const colorBarras = (rs) => rs >= 60 ? 'var(--verde)' : rs >= 40 ? '#d9a21b' : 'var(--rojo)';
+function chispa(serie, rs) {
+  const min = Math.min(...serie), max = Math.max(...serie), an = 5.8, al = 22;
+  const barras = serie.map((v, i) => {
+    const h = 3 + ((v - min) / (max - min || 1)) * (al - 3);
+    return `<rect x="${(i * an).toFixed(1)}" y="${(al - h).toFixed(1)}" width="4.8" height="${h.toFixed(1)}" rx="0.5"/>`;
+  }).join('');
+  return `<svg class="chispa" width="${Math.round(serie.length * an)}" height="${al}" fill="${colorBarras(rs)}">${barras}</svg>`;
+}
+
+// ---- pestaña 1: grupos + ranking
+$('#tablaGrupos').innerHTML = '<div class="titulo">Fuerza relativa</div><table><thead><tr><th>Ticker</th><th>Descripción</th>'
+  + '<th>Gráfico</th><th>RS %</th></tr></thead><tbody>'
+  + D.sectores.map((g) => `<tr class="grupo"><td colspan="4">${esc(g.grupo)}</td></tr>`
+    + g.etfs.map((e) => `<tr><td class="tk">${e.ticker}</td><td class="nom">${esc(e.nombre)}</td>`
+      + `<td class="chispa">${chispa(e.serie, e.rs)}</td>${celdaRS(e.rs)}</tr>`).join('')).join('')
+  + '</tbody></table>';
+
+// ---- tablas ordenables
+function tabla(destino, filas, columnas, ordenInicial, descInicial = true) {
+  let clave = ordenInicial, desc = descInicial;
+  const pinta = () => {
+    const ord = [...filas].sort((a, b) => {
+      const x = a[clave], y = b[clave];
+      if (x == null) return 1; if (y == null) return -1;
+      const r = typeof x === 'string' ? x.localeCompare(y) : x - y;
+      return desc ? -r : r;
+    });
+    $(destino).innerHTML = '<table><thead><tr><th class="izq">#</th>'
+      + columnas.map((c) => `<th class="orden ${c.izq ? 'izq' : ''}" data-k="${c.k}">${c.t}${c.k === clave ? (desc ? ' ▼' : ' ▲') : ''}</th>`).join('')
+      + '</tr></thead><tbody>'
+      + ord.map((f, i) => `<tr><td class="num">${i + 1}</td>${columnas.map((c) => c.celda(f[c.k], f)).join('')}</tr>`).join('')
+      + '</tbody></table>';
+    $(destino).querySelectorAll('th.orden').forEach((th) => th.onclick = () => {
+      if (th.dataset.k === clave) desc = !desc; else { clave = th.dataset.k; desc = true; }
+      pinta();
+    });
+  };
+  pinta();
+}
+const cTicker = { k: 'ticker', t: 'Ticker', izq: true, celda: (v) => `<td class="tk">${v}</td>` };
+const cNombre = (t) => ({ k: 'nombre', t, izq: true, celda: (v) => `<td class="nom">${esc(v)}</td>` });
+const cRS = { k: 'rs', t: 'RS %', celda: celdaRS };
+const cPct = (k, t, tope) => ({ k, t, celda: (v) => celdaPct(v, tope) });
+const cNum = (k, t) => ({ k, t, celda: (v) => `<td>${v == null ? '–' : v.toFixed(2)}</td>` });
+
+tabla('#tablaRanking', todos, [cTicker, cRS,
+  { k: 'w1', t: 'Var. 1 sem', celda: celdaPps }, { k: 'm1', t: 'Var. 1 mes', celda: celdaPps }], 'rs');
+
+tabla('#tablaResumen', todos, [cTicker, cNombre('Sector'), cRS,
+  cPct('desdeApertura', 'Desde apertura', 3), cPct('dia', 'Día', 3), cPct('semana', 'Semana', 6),
+  cPct('mes', 'Mes', 12), cPct('ytd', 'YTD', 50), cPct('anual', '1 año', 50), cPct('vsMax52', 'Vs máx. 52 sem', 40)], 'rs');
+
+tabla('#tablaPaises', D.paises, [cTicker, cNombre('País'), cRS, cNum('ultimo', 'Último'),
+  cNum('max52', 'Máx. 52 sem'), cNum('min52', 'Mín. 52 sem'), cPct('vsMax52', 'Vs máx. 52 sem', 40),
+  cPct('desdeMin52', 'Sobre mín. 52 sem', 60), cPct('dia', 'Día', 3), cPct('semana', 'Semana', 6), cPct('mes', 'Mes', 12)], 'rs');
+
+// ---- mapa RS × día
+(function mapa() {
+  const W = 1100, H = 590, m = { i: 56, d: 24, a: 74, b: 46 };
+  const pts = todos.filter((e) => e.rs != null && e.dia != null);
+  const tope = Math.max(2, Math.ceil(Math.max(...pts.map((e) => Math.abs(e.dia)))));
+  const x = (v) => m.i + ((v + tope) / (2 * tope)) * (W - m.i - m.d);
+  const y = (v) => H - m.b - (v / 100) * (H - m.a - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (let v = 0; v <= 100; v += 25)
+    s += `<line x1="${m.i}" x2="${W - m.d}" y1="${y(v)}" y2="${y(v)}" stroke="#e6e8ea"/><text x="${m.i - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+  const paso = tope > 6 ? 2 : 1;
+  for (let v = -tope; v <= tope; v += paso)
+    s += `<line y1="${m.a}" y2="${H - m.b}" x1="${x(v)}" x2="${x(v)}" stroke="${v === 0 ? '#8a929b' : '#e6e8ea'}"/><text x="${x(v)}" y="${H - m.b + 16}" text-anchor="middle">${v > 0 ? '+' : ''}${v}%</text>`;
+  s += `<line x1="${m.i}" x2="${W - m.d}" y1="${y(90)}" y2="${y(90)}" stroke="var(--cobre)" stroke-dasharray="5 4"/>`
+    + `<text x="${W - m.d}" y="${y(90) + 14}" text-anchor="end" style="fill:var(--cobre)">RS ≥ 90 %</text>`
+    + `<text x="${(W + m.i - m.d) / 2}" y="${H - 8}" text-anchor="middle">Variación del día</text>`
+    + `<text transform="translate(14 ${(H + m.a - m.b) / 2}) rotate(-90)" text-anchor="middle">RS %</text>`;
+  const usados = [];
+  [...pts].sort((a, b) => a.dia - b.dia).forEach((e) => {
+    const cx = x(e.dia), cy = y(e.rs);
+    s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" fill="${colorRS(e.rs)}" stroke="#fff" stroke-width="1.5" data-t="${e.ticker}"/>`;
+    if (e.rs >= 90) {
+      let ty = cy - 11;
+      while (usados.some((u) => Math.abs(u.x - cx) < 32 && Math.abs(u.y - ty) < 11)) ty -= 11;
+      usados.push({ x: cx, y: ty });
+      s += `<text class="etq" x="${cx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle">${e.ticker}</text>`;
+    }
+  });
+  $('#lienzo').innerHTML = s + '</svg>';
+  const globo = $('#globo'), porT = Object.fromEntries(pts.map((e) => [e.ticker, e]));
+  $('#lienzo').addEventListener('pointermove', (ev) => {
+    const e = porT[ev.target.dataset?.t];
+    if (!e) { globo.style.display = 'none'; return; }
+    globo.innerHTML = `<b>${e.ticker}</b> · ${esc(e.nombre)}<br>RS ${e.rs}% · día ${signo(e.dia, '%')}`;
+    globo.style.display = 'block';
+    globo.style.left = Math.min(ev.clientX + 14, innerWidth - 220) + 'px';
+    globo.style.top = ev.clientY + 14 + 'px';
+  });
+  $('#lienzo').addEventListener('pointerleave', () => globo.style.display = 'none');
+})();
+
+// ---- pestañas
+function abre(p) {
+  if (!document.getElementById(p)) return;
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('activa', b.dataset.p === p));
+  document.querySelectorAll('section').forEach((s) => s.classList.toggle('activa', s.id === p));
+}
+$('#pestanas').onclick = (ev) => { if (ev.target.dataset.p) abre(ev.target.dataset.p); };
+if (location.hash) abre(location.hash.slice(1)); // index.html#mapa abre esa pestaña directamente
+</script>
+</body>
+</html>

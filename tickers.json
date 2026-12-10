@@ -1,0 +1,70 @@
+{
+  "referencia": "SPY",
+  "sectores": [
+    { "grupo": "Tecnología", "etfs": [
+      ["XLK", "Tecnología"], ["SMH", "Semiconductores"], ["XTL", "Equipos de telecom"],
+      ["IGV", "Software"], ["FDN", "Empresas de internet"], ["HACK", "Ciberseguridad"],
+      ["CIBR", "Ciberseguridad (Nasdaq)"], ["ROBO", "Robótica y automatización"],
+      ["BOTZ", "Robótica e IA"], ["QTUM", "Computación cuántica"], ["BLOK", "Blockchain"],
+      ["NASA", "Espacio"], ["DRNZ", "Drones"], ["SHLD", "Tecnología militar"],
+      ["DRAM", "Memorias RAM"], ["AIQ", "Inteligencia artificial"], ["KWEB", "Internet en China"]
+    ]},
+    { "grupo": "Finanzas", "etfs": [
+      ["XLF", "Servicios financieros"], ["IPAY", "Pagos"], ["KRE", "Bancos regionales"],
+      ["KBE", "Bancos"], ["KCE", "Mercados de capitales"], ["IAI", "Brókers"], ["KIE", "Seguros"]
+    ]},
+    { "grupo": "Consumo discrecional", "etfs": [
+      ["XLY", "Consumo discrecional"], ["PEJ", "Ocio y entretenimiento"],
+      ["XRT", "Comercio minorista"], ["PBJ", "Comida y bebida"]
+    ]},
+    { "grupo": "Comunicación", "etfs": [
+      ["XLC", "Servicios de comunicación"], ["SOCL", "Redes sociales"],
+      ["IYZ", "Telecomunicaciones"], ["IXP", "Comunicación global"]
+    ]},
+    { "grupo": "Salud", "etfs": [
+      ["XLV", "Salud"], ["IHI", "Dispositivos médicos"], ["XHS", "Servicios de salud"],
+      ["XPH", "Farmacéuticas"], ["ARKG", "Genómica"], ["IBB", "Biotecnología (grandes)"],
+      ["XBI", "Biotecnología (equiponderado)"]
+    ]},
+    { "grupo": "Industria", "etfs": [
+      ["XLI", "Industria"], ["JETS", "Aerolíneas"], ["BOAT", "Transporte marítimo"],
+      ["ITA", "Aeroespacial y defensa"], ["IYT", "Transporte"], ["IDRV", "Vehículos autónomos"]
+    ]},
+    { "grupo": "Consumo básico", "etfs": [
+      ["XLP", "Consumo básico"]
+    ]},
+    { "grupo": "Energía", "etfs": [
+      ["XLE", "Energía"], ["XOP", "Exploración de petróleo y gas"], ["OIH", "Servicios petroleros"],
+      ["CRAK", "Refinerías"], ["MLPX", "Infraestructura energética"]
+    ]},
+    { "grupo": "Servicios públicos y renovables", "etfs": [
+      ["XLU", "Servicios públicos"], ["TAN", "Energía solar"], ["PBW", "Energía limpia"]
+    ]},
+    { "grupo": "Inmobiliario y agricultura", "etfs": [
+      ["IYR", "Inmobiliario"], ["ITB", "Construcción de viviendas"],
+      ["MOO", "Agricultura"], ["VEGI", "Productores agrícolas"]
+    ]},
+    { "grupo": "Materiales y minería", "etfs": [
+      ["XLB", "Materiales básicos"], ["GDX", "Mineras de oro"], ["XME", "Metales y minería"],
+      ["URA", "Mineras de uranio"], ["NLR", "Uranio y nuclear"], ["REMX", "Tierras raras"],
+      ["COPX", "Mineras de cobre"], ["SLX", "Acero"], ["SIL", "Mineras de plata"]
+    ]},
+    { "grupo": "Estilos", "etfs": [
+      ["RSP", "S&P 500 equiponderado"], ["IWM", "Small caps"], ["IWF", "Growth"], ["IWD", "Value"]
+    ]}
+  ],
+  "paises": [
+    ["SPY", "Estados Unidos"], ["EWC", "Canadá"], ["EWW", "México"], ["EWZ", "Brasil"],
+    ["ARGT", "Argentina"], ["ECH", "Chile"], ["COLO", "Colombia"], ["EPU", "Perú"],
+    ["EWU", "Reino Unido"], ["EWG", "Alemania"], ["EWQ", "Francia"], ["EWP", "España"],
+    ["EWI", "Italia"], ["EWL", "Suiza"], ["EWN", "Países Bajos"], ["EWK", "Bélgica"],
+    ["EWO", "Austria"], ["EWD", "Suecia"], ["EDEN", "Dinamarca"], ["EFNL", "Finlandia"],
+    ["ENOR", "Noruega"], ["EPOL", "Polonia"], ["GREK", "Grecia"], ["TUR", "Turquía"],
+    ["EIS", "Israel"], ["KSA", "Arabia Saudí"], ["QAT", "Catar"], ["UAE", "Emiratos Árabes"],
+    ["EZA", "Sudáfrica"], ["EWJ", "Japón"], ["MCHI", "China"], ["EWH", "Hong Kong"],
+    ["EWT", "Taiwán"], ["EWY", "Corea del Sur"], ["INDA", "India"], ["EWS", "Singapur"],
+    ["EWM", "Malasia"], ["THD", "Tailandia"], ["EIDO", "Indonesia"], ["EPHE", "Filipinas"],
+    ["VNAM", "Vietnam"], ["EWA", "Australia"], ["ENZL", "Nueva Zelanda"],
+    ["CWI", "Mundo sin EE. UU."]
+  ]
+}
