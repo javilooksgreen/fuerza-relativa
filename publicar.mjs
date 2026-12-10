@@ -52,7 +52,8 @@ if (PRUEBA) process.exit(0);
 
 // ---- webhook (.env de esta carpeta: DISCORD_WEBHOOK=https://discord.com/api/webhooks/...)
 const env = existsSync(path.join(DIR, '.env')) ? await fs.readFile(path.join(DIR, '.env'), 'utf8') : '';
-const webhook = process.env.DISCORD_WEBHOOK || env.match(/^\s*DISCORD_WEBHOOK\s*=\s*(\S+)/m)?.[1];
+const webhook = (process.env.DISCORD_WEBHOOK || env.match(/^\s*DISCORD_WEBHOOK\s*=\s*(\S+)/m)?.[1] || '')
+  .replace(/^﻿/, '').trim();
 if (!webhook || !/^https:\/\/(\w+\.)?discord(app)?\.com\/api\/webhooks\//.test(webhook)) {
   throw new Error('Falta el webhook: pega la dirección en fuerza-relativa/.env, tras DISCORD_WEBHOOK=');
 }
