@@ -22,11 +22,13 @@ if (!NAVEGADOR) throw new Error('No encuentro Edge ni Chrome para sacar las imá
 const D = JSON.parse(await fs.readFile(path.join(DIR, 'datos.json'), 'utf8'));
 const etfs = D.sectores.flatMap((g) => g.etfs);
 
-// Festivo en EE. UU.: el último cierre no es de hoy, así que no se repite el aviso.
-if (process.env.SOLO_SESION_DE_HOY) {
-  const hoyNY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
-  if (D.fecha !== hoyNY) {
-    console.log(`Hoy (${hoyNY}) no hubo sesión; el último cierre es del ${D.fecha}. No se publica.`);
+// En el horario automático no se publica una sesión que aún no ha cerrado (16:00 de Nueva York).
+if (process.env.SOLO_CIERRES) {
+  const ny = (opciones) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', ...opciones }).format(new Date());
+  const hoyNY = ny({});
+  const horaNY = ny({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  if (D.fecha === hoyNY && horaNY < '16:05') {
+    console.log(`La sesión del ${D.fecha} sigue abierta (${horaNY} en Nueva York). No se publica.`);
     process.exit(0);
   }
 }
@@ -99,6 +101,11 @@ if (!web) {
     `fuerza-relativa-${D.fecha}.html`);
 }
 
-const r = await fetch(webhook, { method: 'POST', body: form });
-if (!r.ok) throw new Error(`Discord respondió ${r.status}: ${await r.text()}`);
+if (process.env.SIMULACRO) {
+  console.log('Simulacro: mensaje preparado, no se envía.');
+} else {
+  const r = await fetch(webhook, { method: 'POST', body: form });
+  if (!r.ok) throw new Error(`Discord respondió ${r.status}: ${await r.text()}`);
+}
+await fs.writeFile(path.join(DIR, '.avisado'), D.fecha); // marca de «este cierre ya se avisó»
 console.log('Publicado en Discord.');
