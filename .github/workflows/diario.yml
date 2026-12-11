@@ -2,9 +2,9 @@ name: Fuerza relativa diaria
 
 on:
   schedule:
-    # Lunes a viernes a las 21:30 UTC: después del cierre de EE. UU. todo el año
-    # (22:30 en España en invierno, 23:30 en verano).
-    - cron: '30 21 * * 1-5'
+    # Lunes a viernes a las 21:15 UTC: después del cierre de EE. UU. todo el año
+    # (22:15 en España en invierno, 23:15 en verano). GitHub puede retrasarlo.
+    - cron: '15 21 * * 1-5'
   workflow_dispatch: # permite lanzarlo a mano desde la pestaña Actions
     inputs:
       avisar:
@@ -23,12 +23,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publicar:
+  calcular:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.web.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,28 +33,68 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-
       - name: Calcular la fuerza relativa
         run: node actualizar.mjs
-
       - name: Preparar la web
         run: mkdir _site && cp index.html datos.json _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      - name: Guardar los datos para el aviso
+        uses: actions/upload-artifact@v4
+        with:
+          name: datos
+          path: |
+            index.html
+            datos.json
+          retention-days: 3
+
+  web:
+    needs: calcular
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.intento1.outputs.page_url || steps.intento2.outputs.page_url }}
+    steps:
       - name: Publicar la web
-        id: web
+        id: intento1
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Esperar antes de reintentar
+        if: steps.intento1.outcome == 'failure'
+        run: sleep 60
+      - name: Publicar la web (segundo intento)
+        id: intento2
+        if: steps.intento1.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
+  avisar:
+    # El aviso sale aunque falle la publicación de la web.
+    needs: [calcular, web]
+    if: always() && needs.calcular.result == 'success' && (github.event_name == 'schedule' || inputs.avisar)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: datos
       # GitHub apaga los horarios de un repositorio sin actividad durante 60 días; esto lo evita.
       - name: Mantener activo el horario
+        continue-on-error: true
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/diario.yml/enable"
         env:
           GH_TOKEN: ${{ github.token }}
-
       - name: Avisar en Discord
-        if: github.event_name == 'schedule' || inputs.avisar
         run: node publicar.mjs
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-          PAGINA_URL: ${{ steps.web.outputs.page_url }}
+          PAGINA_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          # En el horario automático, no repite el cierre anterior si hoy no hubo sesión (festivos).
+          SOLO_SESION_DE_HOY: ${{ github.event_name == 'schedule' && '1' || '' }}

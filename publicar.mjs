@@ -22,6 +22,15 @@ if (!NAVEGADOR) throw new Error('No encuentro Edge ni Chrome para sacar las imá
 const D = JSON.parse(await fs.readFile(path.join(DIR, 'datos.json'), 'utf8'));
 const etfs = D.sectores.flatMap((g) => g.etfs);
 
+// Festivo en EE. UU.: el último cierre no es de hoy, así que no se repite el aviso.
+if (process.env.SOLO_SESION_DE_HOY) {
+  const hoyNY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  if (D.fecha !== hoyNY) {
+    console.log(`Hoy (${hoyNY}) no hubo sesión; el último cierre es del ${D.fecha}. No se publica.`);
+    process.exit(0);
+  }
+}
+
 const vistas = [
   { id: 'mapa', ancho: 1200 }, { id: 'sectores', ancho: 1300 },
   { id: 'resumen', ancho: 1300 }, { id: 'paises', ancho: 1300 },
